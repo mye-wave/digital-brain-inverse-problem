@@ -1,0 +1,63 @@
+{
+  "dataset_info": {
+    "project": "Digital Brain Model - Inverse Problem (BOLD to Stimulus)",
+    "version": "2.0",
+    "description": "Simulation data generated using Neural ODE/PDE coupled with Friston Balloon Model (Hemodynamics).",
+    "goal": "Input: BOLD Signal (y) + Graph Structure -> Target: Neural Stimulus (u)"
+  },
+  "directory_structure": {
+    "root": "reorganized_data/03_SIM_DATA",
+    "ode_path": "ode/*.npz",
+    "pde_path": "pde/*.h5"
+  },
+  "data_specs": {
+    "ODE_Track": {
+      "modality": "Graph-based (Brainnetome Atlas)",
+      "file_format": ".npz",
+      "spatial_dim": 246,
+      "temporal_resolution": "TR = 2.0s",
+      "tensors": {
+        "x": {
+          "description": "Simulated BOLD Signal (Input feature)",
+          "shape": "[Time_Steps, 246]",
+          "dtype": "float32",
+          "note": "Contains hemodynamic lag (approx 4-6s delay)"
+        },
+        "u": {
+          "description": "Ground Truth Neural Stimulus (Prediction Target)",
+          "shape": "[Time_Steps, 246]",
+          "dtype": "float32",
+          "note": "Direct neural input, no lag"
+        },
+        "adj": {
+          "description": "Structural Connectivity (Adjacency)",
+          "source": "reorganized_data/00_Atlas_Info/BNA_matrix_binary_246x246.csv",
+          "shape": "[246, 246]"
+        }
+      }
+    },
+    "PDE_Track": {
+      "modality": "Mesh-based (Downsampled Cortical Surface)",
+      "file_format": ".h5 (HDF5)",
+      "spatial_dim": "N_Vertices (Approx 1024-4096, dependent on Step A config)",
+      "temporal_resolution": "TR = 2.0s",
+      "tensors": {
+        "x": {
+          "description": "Simulated BOLD Signal (Input feature)",
+          "shape": "[Time_Steps, N_Vertices]",
+          "dtype": "float32"
+        },
+        "u": {
+          "description": "Ground Truth Neural Stimulus (Prediction Target)",
+          "shape": "[Time_Steps, N_Vertices]",
+          "dtype": "float32"
+        },
+        "laplacian": {
+          "description": "Graph Laplacian Matrix (Sparse)",
+          "source": "param_lib/pde_geo/Laplacian_hemi-L_k[N].npz",
+          "format": "scipy.sparse.csr_matrix"
+        }
+      }
+    }
+  }
+}
